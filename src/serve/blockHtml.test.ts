@@ -23,6 +23,15 @@ describe('spansToHtml (parseBlocks path)', () => {
   });
 });
 
+describe('tables', () => {
+  it('keeps a wiki link with a label in one cell, and an escaped pipe as text', () => {
+    const html = spansToHtml(parseBlocks('| a | b |\n| --- | --- |\n| [[p|q]] | x \\| y |\n').spans);
+    expect(html.match(/<td>/g)).toHaveLength(2);
+    expect(html).toContain('<td>[[p|q]]</td>');
+    expect(html).toContain('<td>x | y</td>');
+  });
+});
+
 describe('inline syntax Typora draws, read through @roobli/md/inline', () => {
   const html = (text: string) => spansToHtml(parseBlocks(text).spans);
 

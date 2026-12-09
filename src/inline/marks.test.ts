@@ -18,6 +18,16 @@ describe('Typora inline marks', () => {
     expect(kinds('a ~ b ~ c')).toEqual([]);
   });
 
+  it('reads tildes and carets on either side of CJK punctuation as ranges, not as marks', () => {
+    expect(kinds('定位出 M-1~M-6、D-1~D-5、AT-7~AT-9、A-1~A-5 共 19 项')).toEqual([]);
+    expect(kinds('第 3~5、8~10 页；2^3，4^5')).toEqual([]);
+    expect(kinds('（1~3）与（5~7）')).toEqual([]);
+    // A real one still is, between them or holding letters, digits, commas or ideographs.
+    expect(kinds('1~3、H~2~O、x~i,j~、T~最大~ 与 2^10^')).toEqual([
+      ['subscript', '2'], ['subscript', 'i,j'], ['subscript', '最大'], ['superscript', '10'],
+    ]);
+  });
+
   it('leaves strikethrough to the parser', () => {
     expect(kinds('~~struck~~ text')).toEqual([]);
     expect(kinds('~~struck~~ and H~2~O')).toEqual([['subscript', '2']]);
