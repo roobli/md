@@ -50,7 +50,7 @@ Design notes: [vision](docs/design/vision.md) ·
 ## Install
 
 ```
-pnpm add github:roobli/md#v0.1.25
+pnpm add github:roobli/md#v0.1.26
 ```
 
 Pin a tag: `main` moves. A host that runs install scripts may need to allow

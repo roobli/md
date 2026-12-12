@@ -35,10 +35,19 @@ export interface TyporaMarkRange {
  * tilde next to another tilde is left alone. A space written `\ ` is the one
  * a mark may hold, as Typora's reference has it (`X~long\ text~`); the
  * backslash is source, hidden with the delimiters.
+ *
+ * Nor may they reach across CJK punctuation. Chinese and Japanese put no
+ * space between the items of a list: `、`, `，`, `；` and `。` do that work,
+ * so `M-1~M-6、D-1~D-5` is two ranges written with tildes, not `M-6、D-1`
+ * set small. Typora draws it as a subscript and GitHub strikes it through;
+ * a real one (`H~2~O`, `x~i,j~`, `T~最大~`) never holds such a mark. The
+ * set is the CJK Symbols and Punctuation block and the fullwidth and
+ * halfwidth punctuation, without the fullwidth letters and digits.
  */
+const CJK_PUNCTUATION = '\\u3001-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65';
 const HIGHLIGHT = /==([^=\n]+?)==/g;
-const SUPERSCRIPT = /\^((?:\\ |[^\s^\\]|\\(?! ))+?)\^/g;
-const SUBSCRIPT = /(^|[^~])~((?:\\ |[^\s~\\]|\\(?! ))+?)~(?!~)/g;
+const SUPERSCRIPT = new RegExp(`\\^((?:\\\\ |[^\\s^\\\\${CJK_PUNCTUATION}]|\\\\(?! ))+?)\\^`, 'g');
+const SUBSCRIPT = new RegExp(`(^|[^~])~((?:\\\\ |[^\\s~\\\\${CJK_PUNCTUATION}]|\\\\(?! ))+?)~(?!~)`, 'g');
 
 /*
  * `:smile:` is GitHub's emoji shortcode, which Typora draws as the emoji. A

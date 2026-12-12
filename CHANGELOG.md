@@ -7,6 +7,19 @@ change the API; each entry says so when it does.
 
 Phases refer to [`docs/design/roadmap.md`](docs/design/roadmap.md).
 
+## [Unreleased]
+
+## [0.1.26] - 2026-12-12
+
+### Fixed
+- `~` and `^` no longer pair across CJK punctuation. `M-1~M-6、D-1~D-5`
+  is two ranges, not `M-6、D-1` set as a subscript; `H~2~O`, `x~i,j~` and
+  `T~最大~` still are subscripts.
+- A wiki link with a label, `[[target|label]]`, is one table cell whether
+  its pipe is escaped or not. The block scanner counted the unescaped pipe as
+  a column, so a header holding one no longer matched its delimiter row, and
+  `serve` split the cell in two.
+
 ## [0.1.25] - 2026-11-18
 
 ### Added

@@ -238,11 +238,22 @@ function tableHtml(markdown: string): string {
     return `<pre class="rmd-raw">${escapeHtml(markdown)}</pre>`;
   }
 
+  // A pipe behind a backslash, or in a wiki link's label, is the cell's text.
   const splitRow = (line: string) => {
     let s = line.trim();
     if (s.startsWith('|')) s = s.slice(1);
-    if (s.endsWith('|')) s = s.slice(0, -1);
-    return s.split('|').map((c) => c.trim());
+    if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+    const cells: string[] = [];
+    let current = '';
+    for (let i = 0; i < s.length; i += 1) {
+      const link = s.startsWith('[[', i) ? /^\[\[[^[\]\n]+\]\]/.exec(s.slice(i)) : null;
+      if (link) { current += link[0]; i += link[0].length - 1; continue; }
+      if (s[i] === '\\' && s[i + 1] === '|') { current += '|'; i += 1; continue; }
+      if (s[i] === '|') { cells.push(current.trim()); current = ''; continue; }
+      current += s[i];
+    }
+    cells.push(current.trim());
+    return cells;
   };
 
   const isDelimiter = (line: string) =>

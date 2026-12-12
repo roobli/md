@@ -142,6 +142,15 @@ describe('tryNativeSplit', () => {
     expect(tryNativeSplit(same)!.spans.map((s) => s.kind)).toEqual(['bullet-list']);
   });
 
+  it('counts a wiki link with a label as one cell, escaped or not', () => {
+    for (const header of ['| a | [[x|y]] |', '| a | [[x\\|y]] |']) {
+      const text = `${header}\n| --- | --- |\n| 1 | [[p|q]] |\n`;
+      const split = tryNativeSplit(text)!;
+      expect(joinSplit(split)).toBe(text);
+      expect(split.spans.map((s) => s.kind)).toEqual(['table']);
+    }
+  });
+
   it('Phase 17: GFM table header/delimiter column-count parity', () => {
     // Delim cells < header → not a table (micromark paragraph).
     const fewer = '| a | b |\n| --- |\n| 1 | 2 |\n';

@@ -244,8 +244,11 @@ function orderedListInterruptsParagraph(content: string): boolean {
  * Split a GFM table row into cells the way micromark effectively counts them
  * for header↔delimiter parity: leading/trailing pipes are optional markers
  * (empty edge cells from outer pipes are ignored); interior empties count;
- * `\|` does not divide.
+ * `\|` does not divide, and neither does the pipe of a wiki link's label,
+ * `[[target|label]]`, which a vault writes in tables unescaped.
  */
+const WIKI_LINK_AT = /\[\[[^[\]\n]+\]\]/y;
+
 function tableRowCells(content: string): string[] | null {
   let i = 0;
   while (i < content.length && (content[i] === ' ' || content[i] === '\t')) {
@@ -277,6 +280,15 @@ function tableRowCells(content: string): string[] | null {
       current += ch;
       escaped = true;
       continue;
+    }
+    if (ch === '[') {
+      WIKI_LINK_AT.lastIndex = j;
+      const link = WIKI_LINK_AT.exec(row);
+      if (link) {
+        current += link[0];
+        j += link[0].length - 1;
+        continue;
+      }
     }
     if (ch === '|') {
       cells.push(current);
