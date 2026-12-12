@@ -9,6 +9,8 @@ Phases refer to [`docs/design/roadmap.md`](docs/design/roadmap.md).
 
 ## [Unreleased]
 
+## [0.1.26] - 2026-12-12
+
 ### Fixed
 - `~` and `^` no longer pair across CJK punctuation. `M-1~M-6、D-1~D-5`
   is two ranges, not `M-6、D-1` set as a subscript; `H~2~O`, `x~i,j~` and
