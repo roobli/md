@@ -145,3 +145,11 @@ AGPL-3.0-only, as Noto is. See [LICENSE](LICENSE). A host that includes
 this package and is distributed, or a modified version offered to people over
 a network, offers its source under the same license. Versions 0.1.24 and
 earlier were released under MIT, and those releases keep that license.
+
+## Releasing
+
+Bump `version` in `package.json` and move the changelog's Unreleased entries
+under the new version and the README install line, in a commit of its own (`chore(release): X.Y.Z`).
+Tag that commit `vX.Y.Z` and push the tag: the release workflow publishes the
+GitHub release with that version's changelog section as its notes, and fails
+if the section is missing.
